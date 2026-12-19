@@ -8,9 +8,18 @@ import argparse, json, os, re, subprocess, sys, tempfile, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REMOTION = os.path.expanduser("~/workspace/projects/remotion-test")
-WHISPER_PY = os.path.join(REMOTION, ".venv-whisper/bin/python")
-AUTO_EDITOR = os.path.join(REMOTION, ".venv-tools/bin/auto-editor")
-FONT_DIR = os.path.expanduser("~/.local/share/fonts")
+# Env overrides for server/Docker deployment (see web/Dockerfile).
+WHISPER_PY = os.environ.get(
+    "OCE_WHISPER_PY", os.path.join(REMOTION, ".venv-whisper/bin/python"))
+AUTO_EDITOR = os.environ.get(
+    "OCE_AUTO_EDITOR",
+    os.path.join(REMOTION, ".venv-tools/bin/auto-editor")
+    if os.path.exists(os.path.join(REMOTION, ".venv-tools/bin/auto-editor"))
+    else (shutil.which("auto-editor") or ""))
+FONT_DIR = os.environ.get("OCE_FONT_DIR",
+                          os.path.expanduser("~/.local/share/fonts"))
+# Whisper model cache dir (persistent volume on server; empty = HF default).
+WHISPER_CACHE = os.environ.get("OCE_WHISPER_CACHE", "")
 W, H = 1080, 1920
 
 def run(cmd, **kw):
@@ -81,9 +90,11 @@ def silence_cut(src, dst, tmp):
 
 # ---------- 2. transcribe ----------
 TRANSCRIBE_SNIPPET = r"""
-import json, sys
+import json, os, sys
 from faster_whisper import WhisperModel
-model = WhisperModel(sys.argv[2], device="cpu", compute_type="int8")
+cache = os.environ.get("OCE_WHISPER_CACHE") or None
+model = WhisperModel(sys.argv[2], device="cpu", compute_type="int8",
+                     download_root=cache)
 segments, info = model.transcribe(sys.argv[1], language="bn",
                                   word_timestamps=True, vad_filter=False,
                                   beam_size=5)

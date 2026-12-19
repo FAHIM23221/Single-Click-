@@ -1,0 +1,28 @@
+# ওয়ান-ক্লিক এডিটর — সার্ভারে চালানো:
+#   cp .env.example .env   # APP_PASSWORD বসান (install.sh নিজে বানিয়ে দেয়)
+#   docker compose up -d --build
+# তারপর ব্রাউজারে: http://<সার্ভারের-IP>:8765
+services:
+  app:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: one-click-editor:latest
+    container_name: one-click-editor
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    environment:
+      PORT: "8765"
+      # .env ফাইল থেকে আসে; না থাকলে পাসওয়ার্ড ছাড়া চলবে (সার্ভারে রাখবেন না!)
+      APP_PASSWORD: "${APP_PASSWORD:-}"
+      OCE_WHISPER_CACHE: /app/models
+    volumes:
+      # কাজের হিস্ট্রি + আপলোড/আউটপুট (রিস্টার্টেও থাকে)
+      - oce-data:/app/web/data
+      # Whisper মডেল ক্যাশ (প্রথমবার ডাউনলোড, পরে আর নয়)
+      - oce-models:/app/models
+
+volumes:
+  oce-data:
+  oce-models:
