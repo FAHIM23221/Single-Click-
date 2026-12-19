@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ওয়ান-ক্লিক এডিটর</title>
+<style>
+:root{--bg:#101216;--card:#1a1d24;--card2:#22262f;--line:#2e333f;--text:#f2f3f5;
+--muted:#9aa3b2;--accent:#ffb020;--accent2:#ff7a1a;--ok:#2ecc71;--bad:#ff5c5c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+max-width:640px;margin:0 auto;padding:0 16px 48px}
+header{padding:22px 0 6px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;flex:none;
+background:linear-gradient(135deg,var(--accent),var(--accent2));
+display:flex;align-items:center;justify-content:center;font-size:22px;color:#1a1200}
+h1{font-size:22px;line-height:1.2}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+h2{font-size:15px;margin:26px 0 12px;color:var(--muted);font-weight:600}
+.templates{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tpl{background:var(--card);border:2px solid var(--line);border-radius:14px;
+padding:16px 10px;text-align:center;cursor:pointer;position:relative}
+.tpl .ic{font-size:26px;display:block;margin-bottom:8px}
+.tpl .nm{font-size:14px;font-weight:600;line-height:1.3}
+.tpl .ds{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.tpl.active{border-color:var(--accent);background:var(--card2)}
+.tpl.disabled{opacity:.45;cursor:default}
+.soon{position:absolute;top:8px;right:8px;background:var(--line);color:var(--muted);
+font-size:10px;padding:2px 7px;border-radius:20px}
+.drop{border:2px dashed var(--line);border-radius:16px;background:var(--card);
+padding:34px 16px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--accent)}
+.drop .big{font-size:34px;display:block;margin-bottom:10px}
+.drop p{color:var(--muted);font-size:14px;line-height:1.6}
+.drop b{color:var(--text)}
+#previewWrap{display:none;background:var(--card);border:1px solid var(--line);
+border-radius:16px;padding:12px}
+#previewWrap video{width:100%;max-height:380px;border-radius:10px;background:#000}
+.filemeta{display:flex;justify-content:space-between;align-items:center;
+margin-top:10px;font-size:13px;color:var(--muted);gap:8px}
+.filemeta b{color:var(--text);word-break:break-all}
+.linkbtn{background:none;border:none;color:var(--accent);font:inherit;
+font-size:13px;cursor:pointer;flex:none}
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 8px}
+label .hint{font-weight:400;color:var(--muted);font-size:12px}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);
+border-radius:12px;color:var(--text);font:inherit;font-size:15px;padding:13px 14px}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:4px}
+.seg button{flex:1;background:none;border:none;color:var(--muted);font:inherit;
+font-size:14px;padding:10px 4px;border-radius:9px;cursor:pointer;line-height:1.35}
+.seg button.on{background:var(--card2);color:var(--text);font-weight:600}
+.seg small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.toggle{display:flex;justify-content:space-between;align-items:center;
+background:var(--card);border:1px solid var(--line);border-radius:12px;
+padding:14px;margin-top:18px}
+.toggle .t{font-size:14px;font-weight:600}
+.toggle .d{font-size:12px;color:var(--muted);margin-top:2px}
+.switch{width:52px;height:30px;border-radius:20px;background:var(--line);
+border:none;position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;
+border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:25px}
+.musicbtn{width:100%;background:var(--card);border:1px solid var(--line);
+border-radius:12px;color:var(--muted);font:inherit;font-size:14px;
+padding:13px;cursor:pointer;text-align:left}
+.musicbtn b{color:var(--text)}
+.cta{width:100%;margin-top:28px;border:none;border-radius:16px;padding:18px;
+font:inherit;font-size:18px;font-weight:700;color:#1a1200;cursor:pointer;
+background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.cta:disabled{opacity:.4;cursor:default}
+.err{display:none;background:#3a1d1d;border:1px solid var(--bad);color:#ffb3b3;
+border-radius:12px;padding:13px 14px;margin-top:16px;font-size:14px;line-height:1.5}
+.screen{display:none}
+.stages{background:var(--card);border:1px solid var(--line);border-radius:16px;
+padding:8px 18px;margin-top:16px}
+.stage{display:flex;align-items:center;gap:12px;padding:14px 0;
+border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.stage:last-child{border-bottom:none}
+.stage .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);
+flex:none;display:flex;align-items:center;justify-content:center;font-size:13px}
+.stage.doing{color:var(--text)}
+.stage.doing .dot{border-color:var(--accent);color:var(--accent);
+animation:pulse 1s infinite}
+.stage.done{color:var(--text)}
+.stage.done .dot{background:var(--ok);border-color:var(--ok);color:#06280f}
+@keyframes pulse{50%{opacity:.35}}
+.elapsed{text-align:center;color:var(--muted);margin-top:16px;font-size:14px}
+#resultVideo{width:100%;border-radius:16px;background:#000;max-height:70vh}
+.dlrow{display:flex;gap:10px;margin-top:16px}
+.dl{flex:1;text-align:center;text-decoration:none;border-radius:14px;padding:15px;
+font-weight:700;font-size:15px}
+.dl.main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1200}
+.dl.side{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.ghost{width:100%;margin-top:12px;background:none;border:1px solid var(--line);
+color:var(--text);border-radius:14px;padding:14px;font:inherit;font-size:15px;cursor:pointer}
+.hist{display:flex;flex-direction:column;gap:10px}
+.hitem{background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hitem .hn{font-size:14px;font-weight:600;word-break:break-all;line-height:1.4}
+.hitem .hd{font-size:12px;color:var(--muted);margin-top:3px}
+.hitem a{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600;flex:none}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:18px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">▶</div>
+  <div>
+    <h1>ওয়ান-ক্লিক এডিটর</h1>
+    <div class="sub">ভিডিও দিন, বাকিটা নিজে নিজে</div>
+  </div>
+</header>
+
+<div id="editScreen">
+  <h2>টেমপ্লেট বেছে নিন</h2>
+  <div class="templates">
+    <div class="tpl active"><span class="ic">🎙️</span><div class="nm">টকিং-হেড</div>
+      <div class="ds">কথা বলা ভিডিওতে ক্যাপশন + জুম</div></div>
+    <div class="tpl disabled"><span class="soon">শীঘ্রই</span><span class="ic">📝</span>
+      <div class="nm">স্ক্রিপ্ট-টু-ভিডিও</div><div class="ds">স্ক্রিপ্ট + ভয়েস থেকে ভিডিও</div></div>
+    <div class="tpl disabled"><span class="soon">শীঘ্রই</span><span class="ic">🛍️</span>
+      <div class="nm">প্রোডাক্ট প্রোমো</div><div class="ds">পণ্যের ছবি থেকে প্রোমো</div></div>
+  </div>
+
+  <h2>ভিডিও</h2>
+  <div class="drop" id="drop">
+    <span class="big">🎬</span>
+    <p><b>ভিডিও বেছে নিতে ট্যাপ করুন</b><br>বা এখানে টেনে ছাড়ুন · mp4, mov, mkv, webm</p>
+  </div>
+  <div id="previewWrap">
+    <video id="preview" controls playsinline></video>
+    <div class="filemeta"><b id="fileName"></b><span id="fileInfo"></span>
+      <button class="linkbtn" id="changeFile">বদলান</button></div>
+  </div>
+  <input type="file" id="videoInput" accept="video/*" hidden>
+
+  <label>হুক টাইটেল <span class="hint">— প্রথম ৩ সেকেন্ডে বড় করে দেখাবে (ঐচ্ছিক)</span></label>
+  <input type="text" id="title" placeholder="যেমন: এক ক্লিকে ভিডিও এডিট!">
+
+  <label>স্ক্রিপ্ট <span class="hint">— দিলে ক্যাপশন হুবহু এই লেখা হবে, ভুল হবে না (ঐচ্ছিক)</span></label>
+  <textarea id="script" placeholder="ভিডিওতে যা বলেছেন, তা এখানে লিখে দিন…"></textarea>
+
+  <label>ওয়াটারমার্ক <span class="hint">— হালকা করে কোণায় থাকবে (ঐচ্ছিক)</span></label>
+  <input type="text" id="watermark" placeholder="যেমন: nexorashopbd.bond">
+
+  <label>ব্যাকগ্রাউন্ড মিউজিক <span class="hint">(ঐচ্ছিক)</span></label>
+  <button class="musicbtn" id="musicBtn">🎵 মিউজিক বেছে নিন — কথা বলার সময় নিজে কমে যাবে</button>
+  <input type="file" id="musicInput" accept="audio/*" hidden>
+
+  <label>ক্যাপশনের মান</label>
+  <div class="seg" id="modelSeg">
+    <button data-v="small">দ্রুত<small>তাড়াতাড়ি শেষ হবে</small></button>
+    <button data-v="medium" class="on">নির্ভুল<small>বেশি সময়, ভালো শুনবে</small></button>
+  </div>
+
+  <div class="toggle">
+    <div><div class="t">অটো জুম</div>
+    <div class="d">বাক্য অনুযায়ী ক্যামেরা কাছে-দূরে হবে</div></div>
+    <button class="switch on" id="zoomSwitch" aria-label="অটো জুম"></button>
+  </div>
+
+  <div class="err" id="err"></div>
+  <button class="cta" id="goBtn" disabled>এক ক্লিকে এডিট করুন</button>
+
+  <h2>আগের কাজ</h2>
+  <div class="hist" id="history"><div class="empty">লোড হচ্ছে…</div></div>
+</div>
+
+<div class="screen" id="progressScreen">
+  <h2>এডিট হচ্ছে…</h2>
+  <div class="stages">
+    <div class="stage" data-s="queued"><span class="dot"></span>আপলোড শেষ, লাইনে আছে</div>
+    <div class="stage" data-s="silence"><span class="dot"></span>চুপ থাকা অংশ কাটা হচ্ছে</div>
+    <div class="stage" data-s="transcribe"><span class="dot"></span>বাংলা কথা শুনে ক্যাপশন বানানো হচ্ছে</div>
+    <div class="stage" data-s="render"><span class="dot"></span>ক্যাপশন, জুম আর সাউন্ড বসানো হচ্ছে</div>
+    <div class="stage" data-s="done"><span class="dot"></span>তৈরি!</div>
+  </div>
+  <div class="elapsed" id="elapsed"></div>
+  <div class="err" id="progErr"></div>
+  <button class="ghost" id="backBtn" style="display:none">ফিরে যান</button>
+</div>
+
+<div class="screen" id="resultScreen">
+  <h2>আপনার ভিডিও তৈরি 🎉</h2>
+  <video id="resultVideo" controls playsinline></video>
+  <div class="dlrow">
+    <a class="dl main" id="dlVideo" href="#">⬇ ভিডিও ডাউনলোড</a>
+    <a class="dl side" id="dlSrt" href="#">SRT ক্যাপশন</a>
+  </div>
+  <button class="ghost" id="againBtn">আরেকটা এডিট করুন</button>
+</div>
+
+<footer>সাইলেন্স কাট · বাংলা কারাওকে ক্যাপশন · অটো জুম · 1080×1920<br>
+স্ক্রিপ্ট দিলে ক্যাপশন একদম হুবহু থাকে</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let videoFile=null,musicFile=null,model="medium",zoom=true,pollTimer=null,startAt=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+
+function show(id){["editScreen","progressScreen","resultScreen"].forEach(s=>
+  $(s).style.display=s===id?"block":"none");window.scrollTo(0,0)}
+function err(msg){const e=$("err");e.textContent=msg;e.style.display=msg?"block":"none"}
+
+function setVideo(f){
+  if(!f)return;
+  videoFile=f;err("");
+  $("preview").src=URL.createObjectURL(f);
+  $("fileName").textContent=f.name;
+  $("fileInfo").textContent=(f.size/1048576).toFixed(1)+" MB";
+  $("preview").onloadedmetadata=()=>{
+    const d=$("preview").duration;
+    if(isFinite(d))$("fileInfo").textContent=
+      bn(Math.floor(d/60))+":"+bn(String(Math.floor(d%60)).padStart(2,"0"))+
+      " · "+(f.size/1048576).toFixed(1)+" MB"};
+  $("drop").style.display="none";$("previewWrap").style.display="block";
+  $("goBtn").disabled=false;
+}
+$("drop").onclick=()=>$("videoInput").click();
+$("changeFile").onclick=()=>$("videoInput").click();
+$("videoInput").onchange=e=>setVideo(e.target.files[0]);
+["dragover","dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{
+  e.preventDefault();
+  $("drop").classList.toggle("over",ev==="dragover");
+  if(ev==="drop")setVideo(e.dataTransfer.files[0])}));
+
+$("musicBtn").onclick=()=>$("musicInput").click();
+$("musicInput").onchange=e=>{musicFile=e.target.files[0]||null;
+  $("musicBtn").innerHTML=musicFile?"🎵 <b>"+musicFile.name+"</b>":"🎵 মিউজিক বেছে নিন"};
+$("modelSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  $("modelSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");model=b.dataset.v});
+$("zoomSwitch").onclick=()=>{zoom=!zoom;$("zoomSwitch").classList.toggle("on",zoom)};
+
+const ORDER=["queued","silence","transcribe","render","done"];
+function paintStages(stage){
+  const i=ORDER.indexOf(stage);
+  document.querySelectorAll(".stage").forEach(el=>{
+    const j=ORDER.indexOf(el.dataset.s);
+    el.className="stage"+(j<i||stage==="done"&&j<=i?" done":j===i?" doing":"");
+    el.querySelector(".dot").textContent=
+      (j<i||stage==="done"&&j<=i)?"✓":""})}
+
+async function poll(id){
+  try{
+    const j=await(await fetch("/api/jobs/"+id)).json();
+    paintStages(j.stage);
+    const sec=Math.floor((Date.now()-startAt)/1000);
+    $("elapsed").textContent="সময় লাগছে: "+bn(Math.floor(sec/60))+" মিনিট "+
+      bn(sec%60)+" সেকেন্ড — পেজ বন্ধ করলেও কাজ চলবে, হিস্ট্রিতে পাবেন";
+    if(j.status==="done"){
+      clearInterval(pollTimer);paintStages("done");
+      $("resultVideo").src="/api/jobs/"+id+"/preview";
+      $("dlVideo").href="/api/jobs/"+id+"/download";
+      $("dlSrt").href="/api/jobs/"+id+"/srt";
+      $("dlSrt").style.display=j.has_srt?"block":"none";
+      setTimeout(()=>{show("resultScreen");loadHistory()},700);
+    }else if(j.status==="failed"){
+      clearInterval(pollTimer);
+      const e=$("progErr");e.textContent=j.error||"কিছু একটা ভুল হয়েছে";
+      e.style.display="block";$("backBtn").style.display="block";
+      $("elapsed").textContent="";loadHistory();
+    }
+  }catch(e){/* network hiccup, keep polling */}
+}
+
+$("goBtn").onclick=async()=>{
+  if(!videoFile)return;
+  err("");$("goBtn").disabled=true;$("goBtn").textContent="আপলোড হচ্ছে…";
+  const fd=new FormData();
+  fd.append("video",videoFile);
+  fd.append("title",$("title").value.trim());
+  fd.append("script",$("script").value.trim());
+  fd.append("watermark",$("watermark").value.trim());
+  fd.append("model",model);fd.append("zoom",zoom?"1":"0");
+  if(musicFile)fd.append("music",musicFile);
+  try{
+    const r=await fetch("/api/jobs",{method:"POST",body:fd});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||"আপলোড ব্যর্থ");
+    startAt=Date.now();show("progressScreen");paintStages("queued");
+    $("progErr").style.display="none";$("backBtn").style.display="none";
+    pollTimer=setInterval(()=>poll(j.id),2000);poll(j.id);
+  }catch(e){err(e.message)}
+  $("goBtn").disabled=false;$("goBtn").textContent="এক ক্লিকে এডিট করুন";
+};
+$("againBtn").onclick=()=>{show("editScreen");loadHistory()};
+$("backBtn").onclick=()=>{show("editScreen");loadHistory()};
+
+async function loadHistory(){
+  try{
+    const jobs=await(await fetch("/api/jobs")).json();
+    const done=jobs.filter(j=>j.status==="done");
+    $("history").innerHTML=done.length?done.map(j=>{
+      const d=new Date(j.created*1000);
+      return `<div class="hitem"><div><div class="hn">${esc(j.title||j.name)}</div>
+        <div class="hd">${d.toLocaleDateString("bn-BD")} · ${d.toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"})}</div></div>
+        <a href="/api/jobs/${j.id}/download">⬇ ডাউনলোড</a></div>`}).join("")
+      :'<div class="empty">এখনো কোনো এডিট হয়নি</div>';
+  }catch(e){$("history").innerHTML='<div class="empty">হিস্ট্রি লোড হয়নি</div>'}
+}
+loadHistory();
+</script>
+</body>
+</html>
