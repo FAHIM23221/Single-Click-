@@ -1,0 +1,34 @@
+name: one_click_editor
+description: "ওয়ান-ক্লিক এডিটর — এক ক্লিকে টকিং-হেড ভিডিও এডিট (সাইলেন্স কাট, বাংলা কারাওকে ক্যাপশন, অটো জুম)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  ffmpeg_kit_flutter_new: ^6.0.0
+  video_player: ^2.9.2
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.0
+  gal: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+  fonts:
+    - family: HindSiliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700
